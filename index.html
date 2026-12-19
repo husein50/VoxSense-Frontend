@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d18">
+  <meta name="description" content="VoxSense uses deep learning to reveal the emotions expressed in speech.">
+  <title>VoxSense — AI That Listens Beyond Words</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="VoxSense">
+      <span class="brand-mark"><span></span><span></span><span></span><span></span><span></span></span>
+      <span>vox<span class="brand-accent">sense</span></span>
+    </a>
+    <span class="header-tag">CNN + BiLSTM · 8 EMOTIONS</span>
+  </header>
+
+  <main>
+    <section class="section-shell workspace-section" id="analyze">
+      <div class="section-heading">
+        <div><div class="eyebrow">THE VOICE LAB</div><h2>Every voice has a <span class="gradient-text">story.</span></h2></div>
+        <p>Record your voice or upload an audio file, and VoxSense will detect the emotion expressed in it.</p>
+      </div>
+
+      <div class="workspace-grid">
+        <div class="panel upload-panel">
+          <div class="panel-top"><div><span class="step-label">01 — INPUT</span><h3>Audio source</h3></div><span class="live-indicator"><i></i> READY</span></div>
+
+          <div class="tabs" role="tablist">
+            <button class="tab active" id="tabRecord" role="tab" aria-selected="true">● Record</button>
+            <button class="tab" id="tabUpload" role="tab" aria-selected="false">↑ Upload</button>
+          </div>
+
+          <!-- Record -->
+          <div class="tab-body" id="recordBody">
+            <div class="recorder">
+              <div class="rec-wave" id="recWave" aria-hidden="true"></div>
+              <div class="rec-timer" id="recTimer">00:00</div>
+              <button class="rec-button" id="recButton" type="button" aria-label="Start recording"><span></span></button>
+              <p class="rec-hint" id="recHint">Tap to record. Speak one sentence (about 3 seconds).</p>
+            </div>
+          </div>
+
+          <!-- Upload -->
+          <div class="tab-body hidden" id="uploadBody">
+            <input id="audioInput" type="file" accept=".wav,.mp3,.flac,.ogg,.m4a,audio/*" hidden>
+            <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Choose an audio file or drop it here">
+              <div class="upload-glyph"><span>↑</span></div>
+              <h4>Drop your audio here</h4><p>or <button type="button" class="text-button" id="browseButton">browse files</button></p>
+              <span class="format-note">WAV · MP3 · FLAC · OGG · M4A <b>·</b> UP TO 30 MB</span>
+            </div>
+          </div>
+
+          <div class="file-card hidden" id="fileCard">
+            <div class="file-icon">♫</div><div class="file-meta"><strong id="fileName">audio.wav</strong><span id="fileDetails">0 MB · Audio file</span></div>
+            <button class="icon-button" id="removeFile" aria-label="Remove selected audio">×</button>
+          </div>
+          <audio id="audioPreview" controls class="audio-preview hidden"></audio>
+          <div class="upload-error hidden" id="uploadError" role="alert"></div>
+          <button class="button button-primary analyze-button" id="analyzeButton" disabled>Analyze emotion <span>↗</span></button>
+          <p class="privacy-note"><span>◇</span> Your recording is processed temporarily and is not stored.</p>
+        </div>
+
+        <div class="panel result-panel" id="resultPanel" aria-live="polite">
+          <div class="panel-top"><div><span class="step-label">02 — ANALYSIS</span><h3>Emotion insights</h3></div><span class="result-state" id="resultState">AWAITING AUDIO</span></div>
+          <div class="empty-state" id="emptyState">
+            <div class="empty-radar"><span></span><span></span><span></span><b>V</b></div>
+            <h4>Your results will appear here</h4><p>Record or upload a voice to reveal its dominant emotion and the full score distribution.</p>
+            <div class="empty-foot"><span>01 / RECORD OR UPLOAD</span><span>02 / ANALYZE</span><span>03 / DISCOVER</span></div>
+          </div>
+          <div class="loading-state hidden" id="loadingState">
+            <div class="loading-orb"><span></span><b>V</b></div><h4>Listening between the lines<span class="loading-dots">...</span></h4>
+            <p id="loadingMessage">Preparing audio features</p>
+            <div class="loading-track"><span></span></div>
+            <div class="loading-steps"><span class="active">FEATURES</span><span>INFERENCE</span><span>RESULTS</span></div>
+          </div>
+          <div class="results hidden" id="results">
+            <div class="dominant-result">
+              <div><span class="step-label">DOMINANT EMOTION</span><div class="emotion-result" id="dominantEmotion">—</div><p id="dominantDescription">Detected from the vocal signal</p></div>
+              <div class="score-ring" id="scoreRing"><div><strong id="dominantScore">—</strong><span>MODEL SCORE</span></div></div>
+            </div>
+            <div class="distribution-head"><div><span class="step-label">FULL DISTRIBUTION</span><h4>Emotion scores</h4></div><span>8 CLASSES</span></div>
+            <div class="score-list" id="scoreList"></div>
+            <p class="score-disclaimer" id="scoreNote">Model scores are not calibrated probabilities of correctness.</p>
+            <button class="button button-outline rerun-button" id="analyzeAgain">Try another recording ↗</button>
+          </div>
+        </div>
+      </div>
+      <div class="api-status"><span class="status-light" id="apiLight"></span><span id="apiStatus">Connecting to VoxSense API…</span><span class="api-endpoint">POST /predict</span></div>
+    </section>
+  </main>
+
+  <footer class="footer footer-slim">
+    <span>© 2026 VOXSENSE · AI that listens beyond words.</span>
+    <span class="footer-links"><a href="https://huggingface.co/husseinNaem1/ser_model_artifacts" target="_blank" rel="noopener noreferrer">Hugging Face ↗</a></span>
+  </footer>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
